@@ -57,12 +57,6 @@ function createWindow()
   mainWindow.webContents.on('context-menu', () => {
     contextMenu.popup({ window: mainWindow });
   });
-
-  // IPC event handler for moving the window
-  ipcMain.on('move-window', (event, { x, y }) => {
-    const win = BrowserWindow.getFocusedWindow();
-    if (win) win.setPosition(Math.round(x), Math.round(y));
-  });
 }
 
 function startMeetingChecker()
@@ -93,6 +87,12 @@ function checkForMeeting()
     });
   });
 }
+
+// IPC event handler for moving the window
+ipcMain.on('move-window', (event, { x, y }) => {
+  const win = BrowserWindow.getFocusedWindow();
+  if (win) win.setPosition(Math.round(x), Math.round(y));
+});
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
