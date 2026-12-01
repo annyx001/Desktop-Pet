@@ -61,7 +61,7 @@ function createWindow() {
   const win = BrowserWindow.getFocusedWindow();
   if (win) win.setPosition(Math.round(x), Math.round(y));
   });
-};
+}
 
 function startMeetingChecker()
 {
