@@ -13,7 +13,8 @@ const WINDOW_WIDTH = 200;
 const WINDOW_HEIGHT = 200;
 const WINDOW_MARGIN = 20;
 
-function createWindow() {
+function createWindow() 
+{
   //Get screensize, workAreaSize is the size of the screen minus the taskbar/dock
   const { width: screenWidth, height: screenHeight } = screen.getPrimaryDisplay().workAreaSize;
 
@@ -52,14 +53,15 @@ function createWindow() {
     },
   ]);
 
+  // Event handler for right-click context menu
   mainWindow.webContents.on('context-menu', () => {
     contextMenu.popup({ window: mainWindow });
   });
 
-  ipcMain.on('move-window', (event, { x, y }) => 
-{
-  const win = BrowserWindow.getFocusedWindow();
-  if (win) win.setPosition(Math.round(x), Math.round(y));
+  // IPC event handler for moving the window
+  ipcMain.on('move-window', (event, { x, y }) => {
+    const win = BrowserWindow.getFocusedWindow();
+    if (win) win.setPosition(Math.round(x), Math.round(y));
   });
 }
 
