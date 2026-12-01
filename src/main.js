@@ -1,9 +1,9 @@
-const { app, BrowserWindow, screen, Menu, ipcMain } = require('electron'); //this imports four tools from Electron
+const { app, BrowserWindow, screen, Menu, ipcMain } = require('electron'); //this imports five tools from Electron
 const path = require('node:path');
 const { checkUpcomingMeetings } = require('./calendar');
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
-if (require('electron-squirrel-startup')) 
+if (require('electron-squirrel-startup')) //check if installer is running
 {
   app.quit();
 }
@@ -13,7 +13,8 @@ const WINDOW_WIDTH = 200;
 const WINDOW_HEIGHT = 200;
 const WINDOW_MARGIN = 20;
 
-const createWindow = () => {
+function createWindow() {
+  //Get screensize, workAreaSize is the size of the screen minus the taskbar/dock
   const { width: screenWidth, height: screenHeight } = screen.getPrimaryDisplay().workAreaSize;
 
   const x = screenWidth - WINDOW_WIDTH - WINDOW_MARGIN;
@@ -62,40 +63,6 @@ const createWindow = () => {
   });
 };
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
-app.whenReady().then(() => 
-{
-
-  // Auto-start when computer logs in
-  app.setLoginItemSettings({openAtLogin: true,});
-
-  createWindow();
-
-  // Start checking for upcoming meetings every 5 minutes
-  // Also check immediately when app starts
-  startMeetingChecker();
-
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
-  });
-});
-
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
-app.on('window-all-closed', () => 
-{
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
-});
-
 function startMeetingChecker()
 {
   // Check for meetings immediately when app starts
@@ -124,5 +91,38 @@ function checkForMeeting()
     });
   });
 }
+
+// This method will be called when Electron has finished
+// initialization and is ready to create browser windows.
+// Some APIs can only be used after this event occurs.
+app.whenReady().then(() => 
+{
+  // Auto-start when computer logs in
+  app.setLoginItemSettings({openAtLogin: true,});
+
+  createWindow();
+
+  // Start checking for upcoming meetings every 3 minutes
+  // Also check immediately when app starts
+  startMeetingChecker();
+
+  // On OS X it's common to re-create a window in the app when the
+  // dock icon is clicked and there are no other windows open.
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow();
+    }
+  });
+});
+
+// Quit when all windows are closed, except on macOS. There, it's common
+// for applications and their menu bar to stay active until the user quits
+// explicitly with Cmd + Q.
+app.on('window-all-closed', () => 
+{
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
 
 
