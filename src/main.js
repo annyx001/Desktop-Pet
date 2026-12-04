@@ -34,8 +34,8 @@ function createWindow()
     resizable: false,
     webPreferences: {
       preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
-      nodeIntegration: false,
-      contextIsolation: true,
+      nodeIntegration: false, // Disable Node.js integration for security
+      contextIsolation: true, // Enable context isolation for security
     },
   });
 
@@ -45,12 +45,25 @@ function createWindow()
   //For debugging
   //mainWindow.webContents.openDevTools(); 
 
-  // Right-click context menu with the Quit option
+  // Right-click context menu with the Quit option and Auto Start on Login option
   const contextMenu = Menu.buildFromTemplate([
     {
       label: 'Quit',
       click: () => app.quit(),
     },
+    {
+      label: "Auto Start on Login",
+      submenu: [
+        {
+          label: "Enabled",
+          type: "checkbox",
+          checked: app.getLoginItemSettings().openAtLogin, // Check if the app is set to open at login
+          click: (menuItem) => {
+            app.setLoginItemSettings({ openAtLogin: menuItem.checked }); 
+          }
+        }
+      ]
+    }
   ]);
 
   // Event handler for right-click context menu
@@ -99,9 +112,6 @@ ipcMain.on('move-window', (event, { x, y }) => {
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => 
 {
-  // Auto-start when computer logs in
-  app.setLoginItemSettings({openAtLogin: true,});
-
   createWindow();
 
   // Start checking for upcoming meetings every 3 minutes
