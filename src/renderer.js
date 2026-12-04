@@ -1,4 +1,4 @@
-require('./index.css');
+require('./index.css'); // tell webpack to bundle the css file 
 
 // Get references to our HTML elements
 const character = document.getElementById('character');
