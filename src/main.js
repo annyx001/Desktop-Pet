@@ -48,21 +48,16 @@ function createWindow()
   // Right-click context menu with the Quit option and Auto Start on Login option
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: 'Quit',
-      click: () => app.quit(),
+      label: "Auto Start on Login",
+      type: "checkbox",
+      checked: app.getLoginItemSettings().openAtLogin, // Check if the app is set to open at login
+      click: (menuItem) => {
+            app.setLoginItemSettings({ openAtLogin: menuItem.checked }); 
+      }
     },
     {
-      label: "Auto Start on Login",
-      submenu: [
-        {
-          label: "Enabled",
-          type: "checkbox",
-          checked: app.getLoginItemSettings().openAtLogin, // Check if the app is set to open at login
-          click: (menuItem) => {
-            app.setLoginItemSettings({ openAtLogin: menuItem.checked }); 
-          }
-        }
-      ]
+      label: 'Quit',
+      click: () => app.quit(),
     }
   ]);
 
