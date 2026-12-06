@@ -1,6 +1,7 @@
 const { app, BrowserWindow, screen, Menu, ipcMain, dialog } = require('electron'); //this imports six tools from Electron
 const path = require('node:path');
 const { checkUpcomingMeetings } = require('./calendar');
+const fs = require('fs');
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (require('electron-squirrel-startup')) //check if installer is running
@@ -13,8 +14,10 @@ const WINDOW_WIDTH = 200;
 const WINDOW_HEIGHT = 200;
 const WINDOW_MARGIN = 20;
 
-function createWindow() 
-{
+//Specifying the maximum size for audio file
+const MAX_AUDIO_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+
+function createWindow() {
   //Get screensize, workAreaSize is the size of the screen minus the taskbar/dock
   const { width: screenWidth, height: screenHeight } = screen.getPrimaryDisplay().workAreaSize;
 
@@ -52,20 +55,37 @@ function createWindow()
       type: "checkbox",
       checked: app.getLoginItemSettings().openAtLogin, // Check if the app is set to open at login
       click: (menuItem) => {
-            app.setLoginItemSettings({ openAtLogin: menuItem.checked }); 
+        app.setLoginItemSettings({ openAtLogin: menuItem.checked });
       }
     },
     {
       label: 'Replace Alarm Audio',
       click: async () => {
+        try {
+          const result = await dialog.showOpenDialog(mainWindow, {
+            filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav'] }]
+          });
 
-        const result = await dialog.showOpenDialog(mainWindow, {
-          filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav'] }]
-        });
+          // Handle the selected audio file if the user didn't cancel the dialog and selected at least one file
+          if (!result.canceled && result.filePaths.length > 0) {
+            // Check the size of the selected file
+            const fileSize = fs.statSync(result.filePaths[0]).size;
 
-        // Handle the selected audio file if the user didn't cancel the dialog and selected at least one file
-        if (!result.canceled && result.filePaths.length > 0) {
-          // Handle the selected audio file
+            if (fileSize > MAX_AUDIO_FILE_SIZE) {
+              dialog.showErrorBox('Error', 'Selected audio file is too large. Maximum size allowed is 10 MB.');
+              return;
+            }
+
+            // Copy the selected audio file to the app's userData directory
+            const sourcePath = result.filePaths[0];
+            const extension = path.extname(sourcePath);
+            const destPath = path.join(app.getPath('userData'), 'custom-alarm-sound' + extension);
+            fs.copyFileSync(sourcePath, destPath);
+            console.log('Custom alarm sound saved to:', destPath);
+          }
+        }
+        catch (error) {
+          dialog.showErrorBox('Error', 'Failed to replace alarm audio: ' + error.message);
         }
       }
     },
@@ -81,17 +101,15 @@ function createWindow()
   });
 }
 
-function startMeetingChecker()
-{
+function startMeetingChecker() {
   // Check for meetings immediately when app starts
   checkForMeeting();
 
   // Then check every 3 mins 
-  setInterval(checkForMeeting, 3*60*1000)
+  setInterval(checkForMeeting, 3 * 60 * 1000)
 }
 
-function checkForMeeting()
-{
+function checkForMeeting() {
   const allWindows = BrowserWindow.getAllWindows();
 
   // Only check if window exists
@@ -119,8 +137,7 @@ ipcMain.on('move-window', (event, { x, y }) => {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
-app.whenReady().then(() => 
-{
+app.whenReady().then(() => {
   createWindow();
 
   // Start checking for upcoming meetings every 3 minutes
@@ -139,8 +156,7 @@ app.whenReady().then(() =>
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
-app.on('window-all-closed', () => 
-{
+app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
   }
