@@ -1,4 +1,4 @@
-const { app, BrowserWindow, screen, Menu, ipcMain } = require('electron'); //this imports five tools from Electron
+const { app, BrowserWindow, screen, Menu, ipcMain, dialog } = require('electron'); //this imports six tools from Electron
 const path = require('node:path');
 const { checkUpcomingMeetings } = require('./calendar');
 
@@ -53,6 +53,20 @@ function createWindow()
       checked: app.getLoginItemSettings().openAtLogin, // Check if the app is set to open at login
       click: (menuItem) => {
             app.setLoginItemSettings({ openAtLogin: menuItem.checked }); 
+      }
+    },
+    {
+      label: 'Replace Alarm Audio',
+      click: async () => {
+
+        const result = await dialog.showOpenDialog(mainWindow, {
+          filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav'] }]
+        });
+
+        // Handle the selected audio file if the user didn't cancel the dialog and selected at least one file
+        if (!result.canceled && result.filePaths.length > 0) {
+          // Handle the selected audio file
+        }
       }
     },
     {
