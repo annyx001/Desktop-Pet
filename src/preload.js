@@ -2,7 +2,7 @@
 
 const { contextBridge, ipcRenderer} = require('electron');
 
-//Expose a safe, limited API to the renderer procoess
+//Expose a safe, limited API to the renderer process.
 contextBridge.exposeInMainWorld('electronAPI', 
 {
     //Listen for meeting reminders from main and tells the renderer to show the reminder
@@ -16,4 +16,11 @@ contextBridge.exposeInMainWorld('electronAPI',
     moveWindow: (x,y) => {
         ipcRenderer.send('move-window', {x,y});
     }, 
+
+    //Listen for a request from main to set a new alarm sound
+    onSetAlarmSound: (callback) => {
+        ipcRenderer.on('set-alarm-sound', (event, {audioData, mediaType}) => {
+            callback(audioData, mediaType);
+        });
+    }
 });
