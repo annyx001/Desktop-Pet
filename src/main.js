@@ -78,10 +78,18 @@ function createWindow() {
 
             // Copy the selected audio file to the app's userData directory
             const sourcePath = result.filePaths[0];
-            const extension = path.extname(sourcePath);
-            const destPath = path.join(app.getPath('userData'), 'custom-alarm-sound' + extension);
+            const extension = path.extname(sourcePath).toLowerCase();
+            const destPath = path.join(app.getPath('userData'), 'custom-alarm-sound' + extension);           
             fs.copyFileSync(sourcePath, destPath);
-            console.log('Custom alarm sound saved to:', destPath);
+            console.log('Custom alarm sound copied to:', destPath);
+
+            // Read the copied file 
+            const audioData = fs.readFileSync(destPath);
+            const mediaTypes = {'.mp3': 'audio/mpeg', '.wav': 'audio/wav'};
+            const mediaType = mediaTypes[extension];
+
+            //Send the audio data to the renderer process to replace the alarm sound
+            mainWindow.webContents.send('set-alarm-sound', {audioData, mediaType});           
           }
         }
         catch (error) {
