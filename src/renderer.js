@@ -11,15 +11,34 @@ const bubbleText = document.getElementById('bubble-text');
 const alarmSound = new Audio(require('./assets/alarm-sound.mp3'));
 const catSound = new Audio(require('./assets/cat-meow.mp3'));
 let soundInterval = null;
+let customAlarmSound = null; // Variable to hold the custom alarm sound
 
 // Keep track of the timer that hides the bubble
 let bubbleTimer = null;
 
-// Listen for meeting reminders from main.js via IPC
+// Listen for meeting reminders from main
 window.electronAPI.onShowReminder((meeting) => 
 {
   showReminder(meeting);
 });
+
+// Listen for a request from main to set a new alarm sound
+window.electronAPI.onSetAlarmSound((audioData, mediaType) => {
+  // Create a Blob for the audio data and generate a URL for it
+  const audioBlob = new Blob([audioData], {type: mediaType});
+  const audioURL = URL.createObjectURL(audioBlob);
+
+  // If there's an existing custom alarm sound, pause it and revoke its URL
+  if(customAlarmSound)
+  {
+    customAlarmSound.pause();
+    URL.revokeObjectURL(customAlarmSound.src);
+  }
+
+  customAlarmSound = new Audio(audioURL);
+  customAlarmSound.loop = true; // Loop it
+  console.log('Custom alarm sound set at audio URL:', audioURL);
+})
 
 // **SHOW-REMINDER**
 function showReminder(meeting)
@@ -34,10 +53,17 @@ function showReminder(meeting)
   character.classList.remove('dancing')
   character.classList.add('excited');
 
-  //Play alarm sound & cat sound
-  alarmSound.play();
-  catSound.play();
-
+  //Play custom alarm sound if available, otherwise play default alarm and cat sounds
+  if (customAlarmSound) 
+  {
+    customAlarmSound.play();
+  } 
+  else 
+  {
+    alarmSound.play();
+    catSound.play();
+  }
+  
   // Clear any existing sound interval
   if(soundInterval) clearInterval(soundInterval);
 
