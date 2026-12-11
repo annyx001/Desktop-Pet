@@ -61,7 +61,7 @@ module.exports = {
         },
       ],
     },
-    devContentSecurityPolicy: "default-src 'self' 'unsafe-inline' 'unsafe-eval' data:",
+    devContentSecurityPolicy: "default-src 'self' 'unsafe-inline' 'unsafe-eval' data:; media-src 'self' data: blob:",
   },
 },
     // Fuses are used to enable/disable various Electron functionality
