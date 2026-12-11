@@ -9,6 +9,7 @@ Because of this:
 - If you haven't been added as an authorized user, the app will not be able to connect to your Google Calendar
 
 ![Desktop Friend](src/assets/the-result.png)
+![Right-Click-Menu_Options](src/assets/Right-Click-Menu-Options.png)
 
 ## Features
 - Animated cat character that lives on your desktop
@@ -18,6 +19,7 @@ Because of this:
 - Draggable — move your character anywhere on screen
 - Transparent, frameless window — floats over everything
 - Optional auto start when you log in to your computer
+- Option to load in a custom alarm sound (.mp3 or .wav) 
 
 ---
 
