@@ -17,20 +17,18 @@ let customAlarmSound = null; // Variable to hold the custom alarm sound
 let bubbleTimer = null;
 
 // Listen for meeting reminders from main
-window.electronAPI.onShowReminder((meeting) => 
-{
+window.electronAPI.onShowReminder((meeting) => {
   showReminder(meeting);
 });
 
 // Listen for a request from main to set a new alarm sound
 window.electronAPI.onSetAlarmSound((audioData, mediaType) => {
   // Create a Blob for the audio data and generate a URL for it
-  const audioBlob = new Blob([audioData], {type: mediaType});
+  const audioBlob = new Blob([audioData], { type: mediaType });
   const audioURL = URL.createObjectURL(audioBlob);
 
   // If there's an existing custom alarm sound, pause it and revoke its URL
-  if(customAlarmSound)
-  {
+  if (customAlarmSound) {
     customAlarmSound.pause();
     URL.revokeObjectURL(customAlarmSound.src);
   }
@@ -41,8 +39,7 @@ window.electronAPI.onSetAlarmSound((audioData, mediaType) => {
 })
 
 // **SHOW-REMINDER**
-function showReminder(meeting)
-{
+function showReminder(meeting) {
   // Update the speech bubble text
   bubbleText.textContent = `📅 ${meeting.title} in ${meeting.minutesUntil} min!`;
 
@@ -54,27 +51,25 @@ function showReminder(meeting)
   character.classList.add('excited');
 
   //Play custom alarm sound if available, otherwise play default alarm and cat sounds
-  if (customAlarmSound) 
-  {
+  if (customAlarmSound) {
     customAlarmSound.play();
-  } 
-  else 
-  {
-    alarmSound.play();
-    catSound.play();
   }
-  
-  // Clear any existing sound interval
-  if(soundInterval) clearInterval(soundInterval);
-
-  // Repeat sound every 4.5 seconds
-  soundInterval = setInterval(() => {
-    // Reset and replay both sounds
-    alarmSound.currentTime = 0;
-    catSound.currentTime = 0;
+  else {
     alarmSound.play();
     catSound.play();
-  }, 4500);
+
+    // Clear any existing sound interval
+    if (soundInterval) clearInterval(soundInterval);
+
+    // Repeat sound every 4.5 seconds
+    soundInterval = setInterval(() => {
+      // Reset and replay both sounds
+      alarmSound.currentTime = 0;
+      catSound.currentTime = 0;
+      alarmSound.play();
+      catSound.play();
+    }, 4500);
+  }
 
   // Clear any existing timer
   if (bubbleTimer) clearTimeout(bubbleTimer);
@@ -93,10 +88,9 @@ let dragStartY = 0;
 let windowStartX = 0;
 let windowStartY = 0;
 
-character.addEventListener('mousedown', (e) => 
-{
+character.addEventListener('mousedown', (e) => {
   isDragging = true;
-  
+
   // Record where the mouse was when we started dragging
   dragStartX = e.screenX;
   dragStartY = e.screenY;
@@ -109,8 +103,7 @@ character.addEventListener('mousedown', (e) =>
   e.preventDefault();
 });
 
-document.addEventListener('mousemove', (e) => 
-{
+document.addEventListener('mousemove', (e) => {
   if (!isDragging) return;
 
   // Calculate how far the mouse has moved from where we started
@@ -124,16 +117,14 @@ document.addEventListener('mousemove', (e) =>
   );
 });
 
-document.addEventListener('mouseup', () => 
-{
+document.addEventListener('mouseup', () => {
   isDragging = false;
   character.style.cursor = 'pointer';
 });
 
 
 // **DISMISS-REMINDER**
-function dismissReminder() 
-{
+function dismissReminder() {
   // Hide speech bubble
   speechBubble.style.display = 'none';
 
@@ -161,7 +152,6 @@ function dismissReminder()
 }
 
 // Event listener for dismiss button clicked
-speechBubbleDismissBtn.addEventListener('click', () =>
-{
+speechBubbleDismissBtn.addEventListener('click', () => {
   dismissReminder();
 })
