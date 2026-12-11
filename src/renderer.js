@@ -155,3 +155,6 @@ function dismissReminder() {
 speechBubbleDismissBtn.addEventListener('click', () => {
   dismissReminder();
 })
+
+//For testing purposes, show a reminder after 15 seconds of app start
+//setTimeout(() => showReminder({ title: 'Test Meeting', minutesUntil: 5 }), 15000);
