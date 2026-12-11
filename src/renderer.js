@@ -148,6 +148,11 @@ function dismissReminder()
   catSound.pause();
   catSound.currentTime = 0;
 
+  if (customAlarmSound) {
+    customAlarmSound.pause();
+    customAlarmSound.currentTime = 0;
+  }
+
   // Clear the auto-dismiss timer
   if (bubbleTimer) {
     clearTimeout(bubbleTimer);
